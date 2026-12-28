@@ -1,0 +1,90 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # Intel runner: arm64 macOS queues are heavily congested; Intel is 4 CPU / 14 GB.
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools (prebuilt binaries, no brew)
+        run: |
+          mkdir -p tools
+          curl -fsSL -o tools/ldid \
+            https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
+          curl -fsSL -o /tmp/xcodegen.zip \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d tools/xcodegen-dist
+          chmod +x tools/ldid tools/xcodegen-dist/xcodegen/bin/xcodegen
+          echo "$PWD/tools" >> "$GITHUB_PATH"
+          echo "$PWD/tools/xcodegen-dist/xcodegen/bin" >> "$GITHUB_PATH"
+          tools/ldid -V || true
+          tools/xcodegen-dist/xcodegen/bin/xcodegen --version
+
+      - name: Restore App Icon from base64
+        run: |
+          base64 -D -i scripts/icon-1024.png.b64 \
+            -o Gun/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          ls -la Gun/Assets.xcassets/AppIcon.appiconset/
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project Gun.xcodeproj \
+            -scheme Gun \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Fake-sign with TrollStore entitlements and package IPA
+        run: |
+          APP=$(find build -name 'Gun.app' -type d | head -1)
+          echo "App: $APP"
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -arch arm64 -isysroot "$SDK" -miphoneos-version-min=16.0 \
+            -framework Foundation -fobjc-arc \
+            RootHelper/main.m -o "$APP/gunhelper"
+          chmod 755 "$APP/gunhelper"
+          ldid -S"$PWD/Gun/Entitlements.plist" "$APP/gunhelper"
+          ldid -S"$PWD/Gun/Entitlements.plist" "$APP/Gun"
+          ldid -e "$APP/Gun" || true
+          rm -rf Payload Gun.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry Gun.ipa Payload
+          ls -la Gun.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gun-ipa
+          path: Gun.ipa
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Build ${{ github.run_number }}
+          body: |
+            系统工具箱 TrollStore IPA（应用管理 / 进程管理 / 电池详情 / 设备信息）。
+            下载 Gun.ipa 后用巨魔商店安装。
+          files: Gun.ipa
