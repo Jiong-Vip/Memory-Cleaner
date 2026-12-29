@@ -3,21 +3,20 @@
 <p align="center"><a href="README.md">简体中文</a> | <strong>English</strong></p>
 
 
-One tap, no UI. Tap the **滚** icon and it immediately terminates
-background user-app processes, shows a notification with the result,
-and exits back to the home screen. Built for
+One tap to clean. Tap the **滚** icon and a full-screen image shows
+the progress while all background app processes are terminated; the
+result is shown in-app, then it exits back to the home screen. Built for
 [TrollStore](https://github.com/opa334/TrollStore) on iOS 16.
 
 ## How it works
 
-- On launch (black launch screen, no interface) it enumerates installed
-  user apps and running processes, matches processes to app bundles,
-  and terminates them via an embedded root helper
-  (`com.apple.private.persona-mgmt`).
-- Itself, TrollStore apps, and system processes are never touched.
-- A local notification reports how many apps were cleaned and roughly
-  how much memory was freed. Allow notifications on first launch;
-  without permission it cleans silently.
+- On launch it enumerates all installed apps and running processes,
+  matches processes to app bundles, sends SIGTERM, then rechecks and
+  SIGKILLs survivors.
+- Scope: user, sideloaded, TrollStore, and Apple apps. Itself,
+  TrollStore itself, and system processes are never touched.
+- The result (apps, processes, approx. memory freed) is shown in-app
+  for about 1.2 seconds, then it exits. No notification.
 
 Note: iOS keeps suspended apps in memory as cache and reclaims it
 automatically under pressure. Killing background apps frees memory
