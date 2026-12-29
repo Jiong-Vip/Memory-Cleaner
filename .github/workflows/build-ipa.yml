@@ -37,6 +37,7 @@ jobs:
         run: |
           base64 -D -i scripts/icon-1024.png.b64 \
             -o Gun/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          base64 -D -i scripts/background.jpg.b64 -o Gun/background.jpg
           ls -la Gun/Assets.xcassets/AppIcon.appiconset/
 
       - name: Generate Xcode project
