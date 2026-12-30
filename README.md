@@ -21,7 +21,7 @@
 
 ## 安装
 
-从最新 [Release](https://github.com/Jiong-Vip/Memory-Cleaner/releases)
+从最新 [Release](https://github.com/Jiong-Vip/TrollStore-Memory-Cleaner/releases)
 下载 `Gun.ipa`，用巨魔商店安装。普通侧载没有所需权限，无法工作。
 
 ## 免责声明
