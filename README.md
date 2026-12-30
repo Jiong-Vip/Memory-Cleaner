@@ -24,6 +24,11 @@
 从最新 [Release](https://github.com/Jiong-Vip/TrollStore-Memory-Cleaner/releases)
 下载 `Gun.ipa`，用巨魔商店安装。普通侧载没有所需权限，无法工作。
 
+## 联系方式
+
+问题与反馈可通过 Telegram 双向机器人联系：[@Drzo_Talk_Bot](https://t.me/Drzo_Talk_Bot)
+（消息会转发给我本人；请勿发送密码、Token 等敏感信息。回复不保证时效。）
+
 ## 免责声明
 
 - 本项目**与 Apple Inc. 无任何关联，未获其认可或赞助**。
