@@ -25,7 +25,7 @@ immediately but can make the next launch of those apps slower.
 ## Install
 
 Download `Gun.ipa` from the latest
-[Release](https://github.com/Jiong-Vip/Memory-Cleaner/releases) and
+[Release](https://github.com/Jiong-Vip/TrollStore-Memory-Cleaner/releases) and
 install it with TrollStore. A normal sideload will not grant the
 required entitlements.
 
